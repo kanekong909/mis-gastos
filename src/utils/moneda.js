@@ -27,3 +27,20 @@ const redondear = (n) => Math.round(n * 100) / 100;
 export const aMonedaVista = (cop) => (Number(cop) || 0) / tasaMoneda();
 // Número escrito en la moneda elegida -> pesos (2 decimales).
 export const aCop = (valor) => redondear((Number(valor) || 0) * tasaMoneda());
+
+// Lo que se manda a la API junto al monto en pesos: lo escrito en USD/EUR, para poder mostrarlo
+// exacto después. Si se edita sin tocar el monto, se conserva lo que ya había.
+export function montoOriginalPara(montoCop, inicial) {
+  const m = Number(montoCop);
+  if (inicial && Number(inicial.monto) === m) {
+    return { monto_original: inicial.monto_original ?? null, moneda_original: inicial.moneda_original ?? null };
+  }
+  const moneda = estado.moneda;
+  if (moneda === 'COP') return { monto_original: null, moneda_original: null };
+  return { monto_original: redondear(m / tasaMoneda()), moneda_original: moneda };
+}
+
+// ¿Este registro se escribió en la moneda que se está viendo? Entonces se muestra tal cual se escribió.
+export const montoEscritoEnVista = (reg) =>
+  reg?.moneda_original && reg.moneda_original === estado.moneda && Number(reg.monto_original) > 0
+    ? Number(reg.monto_original) : null;

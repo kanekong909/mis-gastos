@@ -6,6 +6,7 @@ import { api } from '../api';
 import { ahoraLocal, aInputFecha } from '../utils/formato';
 import SelectorConCreacion from './SelectorConCreacion';
 import InputMonto from './InputMonto';
+import { montoOriginalPara } from '../utils/moneda';
 import MontosRapidos from './MontosRapidos';
 import FechaHora from './FechaHora';
 import ModalCategorias from './ModalCategorias';
@@ -83,7 +84,7 @@ export default function FormGasto({ inicial, onGuardado, textoBoton = 'Guardar g
     if (!form.categoria_id) return toast.error('Escoge una categoría');
     setGuardando(true);
     try {
-      const datos = { ...form, monto: Number(form.monto), fecha: form.fecha.replace('T', ' ') };
+      const datos = { ...form, monto: Number(form.monto), ...montoOriginalPara(Number(form.monto), inicial), fecha: form.fecha.replace('T', ' ') };
       if (inicial) await api.gastos.editar(inicial.id, datos);
       else await api.gastos.crear(datos);
       toast.success(inicial ? 'Gasto actualizado' : 'Gasto registrado');

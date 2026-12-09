@@ -1,4 +1,4 @@
-import { aMonedaVista, MONEDAS, monedaActual } from './moneda';
+import { aMonedaVista, MONEDAS, monedaActual, montoEscritoEnVista } from './moneda';
 
 export const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -13,6 +13,11 @@ const formatos = {
   EUR: new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2, maximumFractionDigits: 2 }),
 };
 export const dinero = (v) => formatos[monedaActual()].format(aMonedaVista(v));
+// Igual que dinero(), pero para un gasto/ingreso: si se escribió en la moneda que se ve, sale exacto (30 € y no 30,96 €).
+export const dineroDe = (reg) => {
+  const escrito = montoEscritoEnVista(reg);
+  return escrito !== null ? formatos[monedaActual()].format(escrito) : dinero(reg.monto);
+};
 
 // Formato corto para ejes de gráficas: $1,2 M / $350 mil (con el símbolo de la moneda elegida)
 export const dineroCorto = (v) => {

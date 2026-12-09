@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeftRight, Pencil, Trash2, Receipt } from 'lucide-react';
-import { dinero, diaClave, fechaLarga, hora } from '../utils/formato';
+import { dinero, dineroDe, diaClave, fechaLarga, hora } from '../utils/formato';
 
 function FilaGasto({ g, onEditar, onEliminar, indice = 0 }) {
   const esTransferencia = g.tipo === 'transferencia';
@@ -43,7 +43,7 @@ function FilaGasto({ g, onEditar, onEliminar, indice = 0 }) {
         </div>
       </div>
       <div className={`gasto-monto ${g.tipo === 'ingreso' ? 'es-ingreso' : ''} ${esTransferencia ? 'es-transferencia' : ''}`}>
-        {esTransferencia ? '' : g.tipo === 'ingreso' ? '+' : '-'}{dinero(g.monto)}
+        {esTransferencia ? '' : g.tipo === 'ingreso' ? '+' : '-'}{dineroDe(g)}
       </div>
       {(onEditar || onEliminar) && (
         <div className="gasto-acciones">

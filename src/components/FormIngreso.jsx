@@ -4,6 +4,7 @@ import { api } from '../api';
 import { ahoraLocal, aInputFecha } from '../utils/formato';
 import SelectorConCreacion from './SelectorConCreacion';
 import InputMonto from './InputMonto';
+import { montoOriginalPara } from '../utils/moneda';
 import MontosRapidos from './MontosRapidos';
 import FechaHora from './FechaHora';
 import ModalCategorias from './ModalCategorias';
@@ -60,7 +61,7 @@ export default function FormIngreso({ inicial, onGuardado, textoBoton = 'Guardar
     if (!form.fuente_id) return toast.error('Escoge de dónde viene el ingreso');
     setGuardando(true);
     try {
-      const datos = { ...form, monto: Number(form.monto), fecha: form.fecha.replace('T', ' ') };
+      const datos = { ...form, monto: Number(form.monto), ...montoOriginalPara(Number(form.monto), inicial), fecha: form.fecha.replace('T', ' ') };
       if (inicial) await api.ingresos.editar(inicial.id, datos);
       else await api.ingresos.crear(datos);
       toast.success(inicial ? 'Ingreso actualizado' : 'Ingreso registrado');
