@@ -1,13 +1,17 @@
 import { createContext, Fragment, useCallback, useContext, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useAuth } from './AuthContext';
 import { configurarMoneda, MONEDAS } from '../utils/moneda';
 import { leerCache, obtenerTasas } from '../utils/tasas';
 
 const MonedaContext = createContext(null);
 
-const guardada = () => {
+// La moneda se recuerda por usuario: dos cuentas en el mismo navegador no comparten la elección.
+const claveDe = (uid) => `moneda_${uid}`;
+const guardada = (uid) => {
+  if (!uid) return 'COP';
   try {
-    const m = localStorage.getItem('moneda');
+    const m = localStorage.getItem(claveDe(uid));
     return MONEDAS[m] ? m : 'COP';
   } catch {
     return 'COP';
@@ -18,7 +22,15 @@ const guardada = () => {
 // decide en qué moneda se ve y se escribe. Al cambiar de moneda se vuelve a pintar toda la app
 // (por eso el `key`), así cada monto se recalcula con la tasa nueva.
 export function MonedaProvider({ children }) {
-  const [moneda, setMoneda] = useState(guardada);
+  const { usuario } = useAuth();
+  const uid = usuario?.id ?? null;
+  const [moneda, setMoneda] = useState(() => guardada(uid));
+  // Al entrar o cambiar de usuario se carga SU moneda (se ajusta durante el render para no pintar la ajena).
+  const [uidVisto, setUidVisto] = useState(uid);
+  if (uid !== uidVisto) {
+    setUidVisto(uid);
+    setMoneda(guardada(uid));
+  }
   // Las tasas guardadas se leen de inmediato para que no haya parpadeo al abrir la app.
   const [info, setInfo] = useState(() => {
     const c = leerCache();
@@ -53,7 +65,7 @@ export function MonedaProvider({ children }) {
       toast.error('No se pudieron obtener las tasas de cambio. Revisa tu conexión e inténtalo de nuevo.');
       return;
     }
-    try { localStorage.setItem('moneda', m); } catch { /* sin storage */ }
+    try { if (uid) localStorage.setItem(claveDe(uid), m); } catch { /* sin storage */ }
     setMoneda(m);
   };
 
