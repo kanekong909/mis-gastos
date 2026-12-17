@@ -11,6 +11,7 @@ import { Segmentado, SelectorPeriodo } from '../components/Controles';
 import { BarrasFuentes, GraficaCategorias, GraficaDiaria, GraficaMensual, GraficaPresupuestos } from '../components/Graficas';
 import ListaGastos, { SinGastos } from '../components/ListaGastos';
 import ModalBilletera from '../components/ModalBilletera';
+import PagosPendientes from '../components/PagosPendientes';
 
 const aparecer = (i) => ({
   initial: { opacity: 0, y: 16 },
@@ -27,7 +28,7 @@ function Stat({ icono: Icono, etiqueta, valor, nota, color, valorColor, destacad
         </span>
         {etiqueta}
       </span>
-      <span className="valor" style={valorColor ? { color: valorColor } : undefined}>{valor}</span>
+      <span className="valor" style={{ '--n': Math.max(String(valor).length, 6), ...(valorColor ? { color: valorColor } : {}) }}>{valor}</span>
       {nota && <span className="nota">{nota}</span>}
     </motion.div>
   );
@@ -150,6 +151,8 @@ export default function Dashboard() {
           </button>
         </div>
       </div>
+
+      <PagosPendientes onPagado={cargar} />
 
       <div className="rejilla rejilla-stats mb">
         <Stat i={0} destacada icono={Wallet} etiqueta="Saldo total" valor={dinero(datos.saldo_total)} nota={`${datos.billeteras.length} billetera(s)`} />

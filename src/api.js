@@ -73,6 +73,10 @@ export const api = {
     ...recurso('atajos.php'),
     usar: (id, fecha) => peticion('atajos.php', { method: 'POST', body: { fecha }, params: { accion: 'usar', id } }),
   },
+  recordatorios: {
+    ...recurso('recordatorios.php'),
+    pagar: (id, mes, fecha) => peticion('recordatorios.php', { method: 'POST', body: { mes, fecha }, params: { accion: 'pagar', id } }),
+  },
   presupuestos: {
     ...recurso('presupuestos.php'),
     copiar: (body) => peticion('presupuestos.php', { method: 'POST', body, params: { accion: 'copiar' } }),

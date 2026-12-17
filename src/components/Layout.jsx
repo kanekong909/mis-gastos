@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTema } from '../context/TemaContext';
 import SelectorAcento from './SelectorAcento';
 import SelectorMoneda from './SelectorMoneda';
+import AvisosPagos from './AvisosPagos';
 
 const RUTAS = [
   { to: '/', etiqueta: 'Dashboard', icono: LayoutDashboard },
@@ -56,6 +57,7 @@ export default function Layout() {
 
   return (
     <div className="app">
+      <AvisosPagos />
       <aside className="sidebar">
         <Marca />
         {RUTAS.map(({ to, etiqueta, icono: Icono }) => (
